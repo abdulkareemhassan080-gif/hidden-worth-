@@ -1,0 +1,349 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HiddenWorth</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f4f6ff;
+ color:#20233a;
+}
+header{
+ background:linear-gradient(120deg,#3023ae,#8b36d9);
+ color:white;
+ padding:25px 20px;
+ border-radius:0 0 25px 25px;
+}
+header h1{margin:0;font-size:28px}
+header p{margin-bottom:0;color:#eee}
+.container{padding:20px;max-width:600px;margin:auto}
+.card{
+ background:white;
+ padding:20px;
+ border-radius:17px;
+ margin-bottom:18px;
+ box-shadow:0 3px 15px #0000000c;
+}
+h2{font-size:20px}
+input,select,textarea{
+ width:100%;
+ padding:13px;
+ margin:8px 0 15px;
+ border:1px solid #ddd;
+ border-radius:10px;
+ font-size:15px;
+}
+button{
+ border:0;
+ padding:14px;
+ border-radius:10px;
+ background:#6636d9;
+ color:white;
+ font-size:15px;
+ font-weight:bold;
+ width:100%;
+ cursor:pointer;
+}
+button.secondary{background:#eee;color:#333}
+button.green{background:#13a879}
+.small{text-align:center;color:#777;font-size:13px}
+.hidden{display:none}
+.tabs{display:flex;gap:10px;margin-bottom:15px}
+.tabs button{flex:1}
+img.preview{width:100%;max-height:220px;object-fit:contain;border-radius:12px}
+.item{
+ padding:12px;
+ background:#f5f3ff;
+ border-radius:10px;
+ margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>💎 HiddenWorth</h1>
+<p>Discover the hidden value in everything.</p>
+</header>
+
+<div class="container">
+
+<!-- REGISTRATION -->
+<div id="register" class="card">
+<h2>Welcome to HiddenWorth 👋</h2>
+<p>Create your account to get started.</p>
+
+<input id="name" placeholder="Your full name">
+<input id="email" type="email" placeholder="Email address">
+<input id="password" type="password" placeholder="Create password">
+
+<label>Choose account type</label>
+<select id="accountType">
+<option value="personal">Personal Account</option>
+<option value="business">Business Account</option>
+</select>
+
+<button onclick="registerUser()">Create Account</button>
+<p class="small">Already registered? <a href="#" onclick="showLogin()">Login</a></p>
+</div>
+
+<!-- LOGIN -->
+<div id="login" class="card hidden">
+<h2>Welcome back!</h2>
+<input id="loginEmail" type="email" placeholder="Email address">
+<input id="loginPassword" type="password" placeholder="Password">
+<button onclick="loginUser()">Login</button>
+<p class="small"><a href="#" onclick="showRegister()">Create an account</a></p>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="hidden">
+
+<div class="card">
+<h2 id="welcome">Welcome!</h2>
+<p>What would you like to discover today?</p>
+
+<div class="tabs">
+<button onclick="showPersonal()">Personal</button>
+<button onclick="showBusiness()">Business</button>
+</div>
+</div>
+
+<!-- PERSONAL ACCOUNT -->
+<div id="personalSection">
+
+<div class="card">
+<h2>🔍 Discover an item's worth</h2>
+<p>Upload an item and describe it.</p>
+
+<input type="file" id="photo" accept="image/*" onchange="previewImage()">
+<img id="imagePreview" class="preview hidden">
+
+<input id="itemName" placeholder="What is the item?">
+<select id="condition">
+<option value="">Select condition</option>
+<option>Brand new</option>
+<option>Very good</option>
+<option>Good</option>
+<option>Used</option>
+<option>Antique</option>
+</select>
+
+<textarea id="description" placeholder="Describe the item, brand, age and other details"></textarea>
+
+<button onclick="saveItem()">Save My Item</button>
+<p class="small">AI identification and automatic valuation will be added in a future version.</p>
+</div>
+
+<div class="card">
+<h2>📦 My Discoveries</h2>
+<div id="myItems">No items saved yet.</div>
+</div>
+
+</div>
+
+<!-- BUSINESS ACCOUNT -->
+<div id="businessSection" class="hidden">
+
+<div class="card">
+<h2>🏪 HiddenWorth Business</h2>
+<p>Manage your products and reach potential buyers.</p>
+
+<input id="businessName" placeholder="Business name">
+<input id="businessType" placeholder="Type of business">
+<textarea id="businessDescription" placeholder="Describe your business"></textarea>
+
+<button class="green" onclick="saveBusiness()">Save Business Profile</button>
+</div>
+
+<div class="card">
+<h2>📊 Business Dashboard</h2>
+<p id="businessInfo">Set up your business profile.</p>
+</div>
+
+</div>
+
+<div class="card">
+<button class="secondary" onclick="logout()">Log Out</button>
+</div>
+
+</div>
+</div>
+
+<script>
+let currentUser=null;
+
+function getUsers(){
+ return JSON.parse(localStorage.getItem("hw_users")||"[]");
+}
+
+function registerUser(){
+ let name=document.getElementById("name").value.trim();
+ let email=document.getElementById("email").value.trim().toLowerCase();
+ let password=document.getElementById("password").value;
+ let type=document.getElementById("accountType").value;
+
+ if(!name||!email||!password){
+  alert("Please complete all fields.");
+  return;
+ }
+
+ let users=getUsers();
+ if(users.some(u=>u.email===email)){
+  alert("This email is already registered.");
+  return;
+ }
+
+ let user={name,email,password,type,items:[],business:null};
+ users.push(user);
+ localStorage.setItem("hw_users",JSON.stringify(users));
+
+ currentUser=user;
+ openDashboard();
+}
+
+function showLogin(){
+ document.getElementById("register").classList.add("hidden");
+ document.getElementById("login").classList.remove("hidden");
+}
+
+function showRegister(){
+ document.getElementById("login").classList.add("hidden");
+ document.getElementById("register").classList.remove("hidden");
+}
+
+function loginUser(){
+ let email=document.getElementById("loginEmail").value.trim().toLowerCase();
+ let password=document.getElementById("loginPassword").value;
+
+ let user=getUsers().find(u=>u.email===email&&u.password===password);
+
+ if(!user){
+  alert("Incorrect email or password.");
+  return;
+ }
+
+ currentUser=user;
+ openDashboard();
+}
+
+function openDashboard(){
+ document.getElementById("register").classList.add("hidden");
+ document.getElementById("login").classList.add("hidden");
+ document.getElementById("dashboard").classList.remove("hidden");
+
+ document.getElementById("welcome").innerText="Hello, "+currentUser.name+"!";
+ renderItems();
+
+ if(currentUser.type==="business") showBusiness();
+ else showPersonal();
+}
+
+function showPersonal(){
+ document.getElementById("personalSection").classList.remove("hidden");
+ document.getElementById("businessSection").classList.add("hidden");
+}
+
+function showBusiness(){
+ document.getElementById("personalSection").classList.add("hidden");
+ document.getElementById("businessSection").classList.remove("hidden");
+ if(currentUser.business){
+  document.getElementById("businessName").value=currentUser.business.name;
+  document.getElementById("businessType").value=currentUser.business.type;
+  document.getElementById("businessDescription").value=currentUser.business.description;
+  document.getElementById("businessInfo").innerText="Business: "+currentUser.business.name;
+ }
+}
+
+function previewImage(){
+ let file=document.getElementById("photo").files[0];
+ if(!file)return;
+
+ let reader=new FileReader();
+ reader.onload=function(e){
+  let img=document.getElementById("imagePreview");
+  img.src=e.target.result;
+  img.classList.remove("hidden");
+ };
+ reader.readAsDataURL(file);
+}
+
+function saveItem(){
+ let name=document.getElementById("itemName").value.trim();
+ let condition=document.getElementById("condition").value;
+ let description=document.getElementById("description").value.trim();
+
+ if(!name||!condition){
+  alert("Enter the item name and condition.");
+  return;
+ }
+
+ currentUser.items.push({name,condition,description});
+ updateUser();
+ renderItems();
+
+ document.getElementById("itemName").value="";
+ document.getElementById("description").value="";
+ alert("Your item has been saved!");
+}
+
+function renderItems(){
+ let box=document.getElementById("myItems");
+ if(!currentUser.items.length){
+  box.innerText="No items saved yet.";
+  return;
+ }
+
+ box.innerHTML=currentUser.items.map(item=>
+  `<div class="item"><b>${escapeHTML(item.name)}</b><br>
+  Condition: ${escapeHTML(item.condition)}<br>
+  ${escapeHTML(item.description)}</div>`
+ ).join("");
+}
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",
+  '"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function saveBusiness(){
+ let name=document.getElementById("businessName").value.trim();
+ let type=document.getElementById("businessType").value.trim();
+ let description=document.getElementById("businessDescription").value.trim();
+
+ if(!name){
+  alert("Enter your business name.");
+  return;
+ }
+
+ currentUser.business={name,type,description};
+ updateUser();
+ document.getElementById("businessInfo").innerText="Business: "+name;
+ alert("Business profile saved!");
+}
+
+function updateUser(){
+ let users=getUsers();
+ let index=users.findIndex(u=>u.email===currentUser.email);
+ users[index]=currentUser;
+ localStorage.setItem("hw_users",JSON.stringify(users));
+}
+
+function logout(){
+ currentUser=null;
+ document.getElementById("dashboard").classList.add("hidden");
+ showRegister();
+}
+
+</script>
+</body>
+</html>
