@@ -179,7 +179,20 @@ img.preview{width:100%;max-height:220px;object-fit:contain;border-radius:12px}
 
 <script>
 let currentUser=null;
+function previewImage(event) {
+  const file = event.target.files[0];
+  const preview = document.getElementById('imagePreview');
 
+  if (!file) return;
+
+  if (!file.type.startsWith('image/')) {
+    alert('Please select an image.');
+    return;
+  }
+
+  preview.src = URL.createObjectURL(file);
+  preview.classList.remove('hidden');
+}
 function getUsers(){
  return JSON.parse(localStorage.getItem("hw_users")||"[]");
 }
