@@ -1,0 +1,23 @@
+
+{
+  "name": "HiddenWorth",
+  "short_name": "HiddenWorth",
+  "description": "Discover the hidden value of your belongings.",
+  "start_url": "/hidden-worth-/",
+  "scope": "/hidden-worth-/",
+  "display": "standalone",
+  "background_color": "#f4f6ff",
+  "theme_color": "#5428d8",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
