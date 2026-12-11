@@ -119,9 +119,27 @@ img.preview{width:100%;max-height:220px;object-fit:contain;border-radius:12px}
 <!-- PERSONAL ACCOUNT -->
 <div id="personalSection">
 
-<div class="card">
-<h2>🔍 Discover an item's worth</h2>
-<p>Upload an item and describe it.</p>
+
+function identifyItem() {
+  const image = document.getElementById('itemImage').files[0];
+  const item = document.getElementById('itemName').value;
+  const condition = document.getElementById('condition').value;
+  const details = document.getElementById('itemDetails').value;
+
+  if (!image) {
+    alert('Please upload an item photo first.');
+    return;
+  }
+
+  document.getElementById('estimateText').innerText =
+    'Item: ' + (item || 'Not specified') +
+    '\nCondition: ' + condition +
+    '\nDetails: ' + details +
+    '\nPhoto: ' + image.name +
+    '\n\nYour item is ready for AI identification.';
+
+  document.getElementById('estimate').classList.remove('hidden');
+}
 
 <input type="file" id="photo" accept="image/*" onchange="previewImage()">
 <img id="imagePreview" class="preview hidden">
